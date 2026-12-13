@@ -8,11 +8,14 @@
 //! The defaults preserve the behavior from P004, where the server was bound
 //! to `127.0.0.1:3000`. The database URL is only stored here for now; the
 //! actual database connection is implemented in P012/P013.
+//!
+//! Invalid `HOST`/`PORT` values are reported as [`ConfigError`] (defined in
+//! the `error` module, P006).
 
 use std::env;
 use std::net::{IpAddr, SocketAddr};
 
-use anyhow::{Context, Result};
+use crate::error::ConfigError;
 
 /// Default host the server binds to when `HOST` is not set.
 pub const DEFAULT_HOST: &str = "127.0.0.1";
@@ -54,9 +57,10 @@ impl Config {
     ///
     /// # Errors
     ///
-    /// Returns an error if `HOST` is not a valid IP address or `PORT` is not
-    /// a valid port number (0-65535).
-    pub fn from_env() -> Result<Self> {
+    /// Returns [`ConfigError::InvalidHost`] if `HOST` is not a valid IP
+    /// address, or [`ConfigError::InvalidPort`] if `PORT` is not a valid
+    /// port number (0-65535).
+    pub fn from_env() -> Result<Self, ConfigError> {
         // Load a local .env file when present. Real environment variables
         // take precedence because dotenvy does not overwrite existing values.
         let _ = dotenvy::dotenv();
@@ -85,18 +89,25 @@ fn env_or_default(name: &str, default: &str) -> String {
 }
 
 /// Parses a `HOST` value into an IP address.
-fn parse_host(value: &str) -> Result<IpAddr> {
+fn parse_host(value: &str) -> Result<IpAddr, ConfigError> {
     value
         .trim()
         .parse::<IpAddr>()
-        .with_context(|| format!("invalid HOST value '{value}': expected an IP address"))
+        .map_err(|source| ConfigError::InvalidHost {
+            value: value.to_string(),
+            source,
+        })
 }
 
 /// Parses a `PORT` value into a port number.
-fn parse_port(value: &str) -> Result<u16> {
-    value.trim().parse::<u16>().with_context(|| {
-        format!("invalid PORT value '{value}': expected a number between 0 and 65535")
-    })
+fn parse_port(value: &str) -> Result<u16, ConfigError> {
+    value
+        .trim()
+        .parse::<u16>()
+        .map_err(|source| ConfigError::InvalidPort {
+            value: value.to_string(),
+            source,
+        })
 }
 
 #[cfg(test)]

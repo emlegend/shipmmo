@@ -39,35 +39,35 @@ Status values: Not started, Completed, [~] In progress, [!] Blocked.
   - Dependencies: P004.
   - Status: Completed.
 
-- [ ] P006 – Add basic error handling
+- [x] P006 – Add basic error handling
   - Description: Define application error types and conversion from library errors.
   - Acceptance criteria: Error enum defined; `cargo check` passes.
   - Dependencies: P004.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P007 – Add Tracing initialization
+- [x] P007 – Add Tracing initialization
   - Description: Initialize structured logging via tracing-subscriber.
   - Acceptance criteria: Logs emitted on startup; `cargo check` passes.
   - Dependencies: P005.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P008 – Create initial README
+- [x] P008 – Create initial README
   - Description: Add root README with project name, description, features, setup.
   - Acceptance criteria: README.md exists at project root.
   - Dependencies: None.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P009 – Document technology stack
+- [x] P009 – Document technology stack
   - Description: Create docs/TECH_STACK.md explaining each dependency.
   - Acceptance criteria: docs/TECH_STACK.md covers all major stack items.
   - Dependencies: P008.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P010 – Document project structure
+- [x] P010 – Document project structure
   - Description: Create docs/PROJECT_STRUCTURE.md explaining directory layout.
   - Acceptance criteria: docs/PROJECT_STRUCTURE.md exists and matches actual layout.
   - Dependencies: P008.
-  - Status: Not started.
+  - Status: Completed.
 
 - [x] P011 – Create and verify .gitignore
   - Description: Add .gitignore with Rust and Docker conventions.
@@ -486,13 +486,13 @@ Status values: Not started, Completed, [~] In progress, [!] Blocked.
 - [ ] P078 – Add WebSocket tests
   - Description: Write tests for WebSocket connection, disconnection, message handling.
   - Acceptance criteria: WebSocket tests pass.
-  - Dependencies: P078.
+  - Dependencies: P076.
   - Status: Not started.
 
 - [ ] P079 – Document WebSocket protocol
   - Description: Create docs/WEBSOCKET_PROTOCOL.md documenting message formats.
   - Acceptance criteria: WebSocket protocol documented with JSON examples.
-  - Dependencies: P078.
+  - Dependencies: P076.
   - Status: Not started.
 
 ## Phase 8 – Persistence
@@ -556,7 +556,7 @@ Status values: Not started, Completed, [~] In progress, [!] Blocked.
 - [ ] P089 – Add basic performance tests
   - Description: Add load tests for ~100 concurrent connections.
   - Acceptance criteria: Server handles 100 concurrent WebSocket connections.
-  - Dependencies: P078.
+  - Dependencies: P076.
   - Status: Not started.
 
 - [ ] P090 – Verify approximately 100 concurrent players
