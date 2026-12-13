@@ -1,0 +1,55 @@
+# Rust build artifacts
+target/
+
+# Environment files (secrets)
+.env
+.env.local
+.env.*.local
+
+# Local secrets instructions (never commit)
+SECRETS_INSTRUCTIONS.md
+
+# IDE / editor configuration
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Operating system temporary files
+.DS_Store
+Thumbs.db
+
+# Local logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Local database volumes and data directories
+postgres-data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Test artifacts
+coverage/
+*.profraw
+*.profdata
+
+# Local environment files containing secrets, especially .env
+.env
+
+# Generated temporary files
+*.bak
+*.tmp
+
+# Docker
+docker-compose.override.yml
+
+# Legacy Schiffe Versenken game files stay untouched and are not ignored
+# Keep tracked: Cargo.toml, Cargo.lock, .env.example, README.md, AGENT.md, TASKS.md,
+# PROGRESS.md, docs, source code, tests, migrations, .gitignore, Dockerfile, docker-compose.yml
