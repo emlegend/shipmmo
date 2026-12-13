@@ -1,41 +1,47 @@
 # Project Progress
 
-Current phase: Phase 1 – Project Foundation
+Current phase: Phase 1 - Project Foundation
 
-Last completed task: P011 – Create and verify .gitignore
-Current task: P003 – Create minimal main.rs
-Next task: P004 – Implement basic application startup
+Last completed task: P005
+Current task: None - awaiting instruction
+Next task: P006
 
 ## Completed
 
-- Repository inspected (P001)
-- Initial Cargo.toml created at ship-mmo-backend/Cargo.toml with all required dependencies (P002)
-- .gitignore created with Rust and Docker conventions, preserving Cargo.lock and docs (P011)
-- AGENT.md created with permanent project instructions
-- TASKS.md created with complete development roadmap (all 97 tasks)
-- This PROGRESS.md created
-- Local-only SECRETS_INSTRUCTIONS.md created and added to .gitignore (not a tracked roadmap task; GitHub repo https://github.com/emlegend/shipmmo handling notes, no secret values)
-- AGENT.md updated with pointer/rule for SECRETS_INSTRUCTIONS.md
+- P001 - Inspected existing repository. Legacy Schiffe Versenken files identified and kept separate from this project.
+- P002 - Created initial Cargo.toml with the technology stack dependencies.
+- P003 - Created minimal src/main.rs. Verified with cargo fmt --check, cargo check, and cargo test.
+- P004 - Implemented basic application startup: Tokio runtime, Axum app with placeholder GET / route, graceful shutdown on Ctrl+C. Verified with cargo fmt --check, cargo check, cargo test, cargo build, and a runtime HTTP 200 check.
+- P005 - Added configuration loading: Config struct in src/config.rs reads HOST, PORT, and DATABASE_URL from environment variables (optionally seeded from a local .env file via dotenvy), with defaults 127.0.0.1:3000 and a local-development database URL placeholder. Added .env.example with placeholder values. Verified with cargo fmt --check, cargo check, cargo test (5 tests passed), cargo build, and runtime checks for default port, custom PORT, and invalid PORT.
+- P011 - Created and verified .gitignore. Cargo.lock and .env.example remain tracked; target/ and local secrets files are ignored.
+- Project folder ship-mmo-backend/ created and used as the local Git repository for https://github.com/emlegend/shipmmo
+- Rust stable toolchain, Git, GitHub CLI, Docker CLI, and Docker Compose plugin verified locally.
 
-## Current State
+## Current state
 
-- Project memory files (AGENT.md, TASKS.md, PROGRESS.md, .gitignore) exist in ship-mmo-backend/
-- Cargo.toml exists in ship-mmo-backend/ with correct MMO backend dependencies
-- SECRETS_INSTRUCTIONS.md exists locally in ship-mmo-backend/ and is gitignored; verify with git status / git check-ignore before any commit
-- No Rust source files exist yet (src/ directory not created)
-- Legacy Schiffe Versenken game files remain untouched at workspace root (index.html, app.js, style.css, PowerShell scripts, DOKUMENTATION.md, assets/, linux-server/, etc.)
-- Empty legacy folders (docs/, src/, tests/, migrations/) at workspace root are ignored
-- Updated .gitignore includes Cargo.lock tracking
+- src/main.rs starts the Axum server on the configured bind address.
+- src/config.rs loads HOST, PORT, and DATABASE_URL with defaults; DATABASE_URL is loaded but not used yet. The database connection belongs to P012/P013.
+- Root route GET / returns "ship-mmo-backend is running".
+- No authentication, database connection, WebSocket server, or game simulation exists yet.
 
-## Known Issues
+## Verification for P005
 
-- The existing DOKUMENTATION.md at workspace root documents the old PowerShell-based turn-based Battleship game (German), not the MMO backend. It should be archived or ignored.
-- The existing frontend files (index.html, app.js, style.css) implement a turn-based Battleship with polling, not the real-time 2D ship MMO. They are outside the MMO backend scope and will not be modified.
-- src/ directory does not exist yet in ship-mmo-backend/ - will be created with P003.
-- No .env.example yet - will be created with configuration tasks.
-- GitHub repository https://github.com/emlegend/shipmmo is empty (just initialised). Local files are not yet committed/pushed; a previous commit/push was declined. Git identity (user.name/user.email) is not configured; developer must set a local per-repository identity before any commit. Do not automatically commit or push.
-- TASKS.md checkboxes for P001, P002, P011 still show [ ] although Status says Completed; P078 lists itself as a dependency. Cosmetic inconsistencies, fix in a later small documentation correction.
+- cargo fmt --check: passed (exit 0)
+- cargo check: passed (exit 0)
+- cargo test: passed (exit 0, 5 tests passed, 0 failed)
+- cargo build: passed (exit 0)
+- Runtime check with defaults: GET http://127.0.0.1:3000/ returned 200 with body "ship-mmo-backend is running", stdout "ship-mmo-backend listening on http://127.0.0.1:3000"
+- Runtime check with PORT=3001: GET http://127.0.0.1:3001/ returned 200, stdout "ship-mmo-backend listening on http://127.0.0.1:3001"
+- Runtime check with PORT=abc: process exited with code 1 and stderr "Error: invalid PORT value 'abc': expected a number between 0 and 65535"
+- Note: cargo still reports unused-dependency warnings for crates reserved for later tasks, plus one dead-code warning for the not-yet-used database_url field. These are expected at this stage. Do not remove the dependencies as part of P005.
 
-## Next Action
+## Known issues
 
-After restart / new session: Read AGENT.md, TASKS.md, PROGRESS.md. Optionally read SECRETS_INSTRUCTIONS.md locally (never quote secret values, never commit it). Inspect repository state and verify progress against actual files. Recommended next task: P003 – Create minimal main.rs in ship-mmo-backend/src/main.rs that compiles successfully. Do not automatically implement it; wait for developer instruction.
+- Disk space on C: is low (about 2.1 GB free at last check). Free more space before large builds or Docker use.
+- P078 in TASKS.md lists itself as its own dependency. This is incorrect but does not affect current work. Correct it in a small documentation fix.
+- SECRETS_INSTRUCTIONS.md is a local-only file. It is gitignored and must never be committed or pushed.
+- Nothing for P004 or P005 has been committed or pushed yet unless a later explicit instruction asks for it.
+
+## Next action
+
+Implement P006 - Add basic error handling, only when instructed. First re-read AGENT.md, TASKS.md, and this file, then verify the actual code.

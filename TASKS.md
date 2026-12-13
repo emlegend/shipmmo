@@ -9,35 +9,35 @@ Status values: Not started, Completed, [~] In progress, [!] Blocked.
 
 ## Phase 1 – Project Foundation
 
-- [ ] P001 – Inspect existing repository
+- [x] P001 – Inspect existing repository
   - Description: Inspect repository structure, identify existing files, dependencies, and documentation.
   - Acceptance criteria: Existing files identified; missing components documented.
   - Dependencies: None.
   - Status: Completed.
 
-- [ ] P002 – Create initial Cargo.toml
+- [x] P002 – Create initial Cargo.toml
   - Description: Define Rust package and project dependencies per technology stack.
   - Acceptance criteria: Cargo.toml exists with required dependencies listed.
   - Dependencies: None.
   - Status: Completed.
 
-- [ ] P003 – Create minimal main.rs
+- [x] P003 – Create minimal main.rs
   - Description: Add a minimal Rust entry point that compiles.
   - Acceptance criteria: src/main.rs exists; `cargo check` passes.
   - Dependencies: P002.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P004 – Implement basic application startup
+- [x] P004 – Implement basic application startup
   - Description: Build main.rs entry point that initializes logging and runs the Axum app.
   - Acceptance criteria: Application starts without error and can be stopped cleanly.
   - Dependencies: P003.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P005 – Add configuration loading
+- [x] P005 – Add configuration loading
   - Description: Load configuration (bind address, database URL) from environment variables.
   - Acceptance criteria: Config struct reads env vars with sensible defaults.
   - Dependencies: P004.
-  - Status: Not started.
+  - Status: Completed.
 
 - [ ] P006 – Add basic error handling
   - Description: Define application error types and conversion from library errors.
@@ -69,7 +69,7 @@ Status values: Not started, Completed, [~] In progress, [!] Blocked.
   - Dependencies: P008.
   - Status: Not started.
 
-- [ ] P011 – Create and verify .gitignore
+- [x] P011 – Create and verify .gitignore
   - Description: Add .gitignore with Rust and Docker conventions.
   - Acceptance criteria: .gitignore exists; Cargo.lock and docs remain tracked.
   - Dependencies: P002.
