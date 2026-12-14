@@ -6,8 +6,9 @@
 //! set, or are empty, fall back to the defaults defined in this module.
 //!
 //! The defaults preserve the behavior from P004, where the server was bound
-//! to `127.0.0.1:3000`. The database URL is only stored here for now; the
-//! actual database connection is implemented in P012/P013.
+//! to `127.0.0.1:3000`. PostgreSQL connection details are managed by
+//! [`PgConfig`] (`src/pg_config.rs`, P012); the `DATABASE_URL` here is kept
+//! for compatibility and is not connected yet (the connection is P013).
 //!
 //! Invalid `HOST`/`PORT` values are reported as [`ConfigError`] (defined in
 //! the `error` module, P006).
@@ -16,6 +17,7 @@ use std::env;
 use std::net::{IpAddr, SocketAddr};
 
 use crate::error::ConfigError;
+use crate::pg_config::PgConfig;
 
 /// Default host the server binds to when `HOST` is not set.
 pub const DEFAULT_HOST: &str = "127.0.0.1";
@@ -40,6 +42,8 @@ pub struct Config {
     pub bind_addr: SocketAddr,
     /// PostgreSQL connection URL from `DATABASE_URL`.
     pub database_url: String,
+    /// PostgreSQL connection parameters read from the `PG*` variables (P012).
+    pub pg: PgConfig,
 }
 
 impl Config {
@@ -50,6 +54,8 @@ impl Config {
     /// - `HOST`: IP address to bind to (default: [`DEFAULT_HOST`]).
     /// - `PORT`: Port to bind to (default: [`DEFAULT_PORT`]).
     /// - `DATABASE_URL`: PostgreSQL URL (default: [`DEFAULT_DATABASE_URL`]).
+    /// - `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`:
+    ///   PostgreSQL connection parameters (see [`PgConfig::from_env`]).
     ///
     /// A local `.env` file in the working directory is loaded first when it
     /// exists; a missing `.env` file is not an error. Variables that are set
@@ -58,8 +64,8 @@ impl Config {
     /// # Errors
     ///
     /// Returns [`ConfigError::InvalidHost`] if `HOST` is not a valid IP
-    /// address, or [`ConfigError::InvalidPort`] if `PORT` is not a valid
-    /// port number (0-65535).
+    /// address, [`ConfigError::InvalidPort`] if `PORT` is not a valid port
+    /// number (0-65535), or the corresponding `PgConfig` errors.
     pub fn from_env() -> Result<Self, ConfigError> {
         // Load a local .env file when present. Real environment variables
         // take precedence because dotenvy does not overwrite existing values.
@@ -71,10 +77,12 @@ impl Config {
 
         let host = parse_host(&host_value)?;
         let port = parse_port(&port_value)?;
+        let pg = PgConfig::from_env()?;
 
         Ok(Self {
             bind_addr: SocketAddr::new(host, port),
             database_url,
+            pg,
         })
     }
 }

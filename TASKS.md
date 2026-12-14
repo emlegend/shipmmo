@@ -77,19 +77,19 @@ Status values: Not started, Completed, [~] In progress, [!] Blocked.
 
 ## Phase 2 – Database
 
-- [ ] P012 – Add PostgreSQL configuration
+- [x] P012 – Add PostgreSQL configuration
   - Description: Define database connection configuration (host, port, database, user, password).
   - Acceptance criteria: Database config reads from environment variables.
   - Dependencies: P005.
   - Status: Not started.
 
-- [ ] P013 – Implement SQLx connection pool
+- [x] P013 – Implement SQLx connection pool
   - Description: Create and manage a sqlx::PgPool connection pool.
   - Acceptance criteria: Pool initialization compiles; connection to PostgreSQL succeeds when DB available.
   - Dependencies: P012.
   - Status: Not started.
 
-- [ ] P014 – Add database health check
+- [x] P014 – Add database health check
   - Description: Implement a simple health check query against PostgreSQL.
   - Acceptance criteria: `/health` or equivalent returns OK when database reachable.
   - Dependencies: P013.

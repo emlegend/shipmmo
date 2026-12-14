@@ -16,12 +16,27 @@
 //! P007 initializes structured logging with tracing (see the `logging`
 //! module): startup, shutdown, and error output now go through `tracing`
 //! and are controlled by the `RUST_LOG` environment variable.
+//!
+//! P012 adds the PostgreSQL connection parameters parsed from the `PG*`
+//! environment variables (see the `pg_config` module), including hostnames
+//! such as `localhost` or Docker service names.
+//!
+//! P013 creates the SQLx PostgreSQL connection pool at startup (see the
+//! `db` module); if PostgreSQL is unreachable the server fails to start
+//! instead of running without a database.
+//!
+//! P014 adds `GET /health`, which reports whether the database answers a
+//! `SELECT 1` query through the pool.
 
 mod config;
+mod db;
 mod error;
 mod logging;
+mod pg_config;
 
-use axum::{routing::get, Router};
+use axum::{extract::State, http::StatusCode, routing::get, Json, Router};
+use serde::Serialize;
+use sqlx::PgPool;
 use tokio::net::TcpListener;
 use tracing::info;
 
@@ -31,7 +46,7 @@ use error::Result;
 /// Starts the application and serves until a shutdown signal is received.
 ///
 /// Logging is initialized first (P007) so that every later message,
-// including startup failures, is structured. On a startup error the full
+/// including startup failures, is structured. On a startup error the full
 /// message is logged and the process exits with code 1, so failed starts
 /// are visible to scripts and process managers.
 #[tokio::main]
@@ -44,18 +59,24 @@ async fn main() {
     }
 }
 
-/// Runs the server: loads configuration, binds the socket, and serves
-/// requests until a shutdown signal is received.
+/// Runs the server: loads configuration, connects to PostgreSQL, binds the
+/// socket, and serves requests until a shutdown signal is received.
 ///
 /// # Errors
 ///
-/// Returns an application error if the configuration is invalid or the
-/// server cannot bind or serve.
+/// Returns an application error if the configuration is invalid, the
+/// database pool cannot be created, or the server cannot bind or serve.
 async fn run() -> Result<()> {
     let config = Config::from_env()?;
     let bind_addr = config.bind_addr;
 
-    let app = Router::new().route("/", get(root_handler));
+    let pool = db::create_pool(&config.pg).await?;
+    info!("connected to PostgreSQL pool");
+
+    let app = Router::new()
+        .route("/", get(root_handler))
+        .route("/health", get(health_handler))
+        .with_state(pool.clone());
 
     let listener = TcpListener::bind(bind_addr).await?;
     info!("ship-mmo-backend listening on http://{bind_addr}");
@@ -64,6 +85,7 @@ async fn run() -> Result<()> {
         .with_graceful_shutdown(shutdown_signal())
         .await?;
 
+    pool.close().await;
     info!("ship-mmo-backend stopped cleanly");
     Ok(())
 }
@@ -73,6 +95,32 @@ async fn run() -> Result<()> {
 /// Real endpoints (authentication, ships, WebSocket) are added in later tasks.
 async fn root_handler() -> &'static str {
     "ship-mmo-backend is running"
+}
+
+/// Response body of `GET /health`.
+#[derive(Serialize)]
+struct HealthResponse {
+    /// `"ok"` when the database answered, otherwise `"unavailable"`.
+    status: &'static str,
+}
+
+/// Database health check (P014).
+///
+/// Runs `SELECT 1` through the pool (see `db::check_database`). Returns
+/// `200 {"status":"ok"}` when PostgreSQL is reachable and
+/// `503 {"status":"unavailable"}` when it is not. The response never
+/// contains connection details or error text.
+async fn health_handler(State(pool): State<PgPool>) -> (StatusCode, Json<HealthResponse>) {
+    if db::check_database(&pool).await {
+        (StatusCode::OK, Json(HealthResponse { status: "ok" }))
+    } else {
+        (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(HealthResponse {
+                status: "unavailable",
+            }),
+        )
+    }
 }
 
 /// Waits for Ctrl+C and then lets the server shut down gracefully.

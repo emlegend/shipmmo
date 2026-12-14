@@ -5,10 +5,11 @@
 //! and one top-level [`AppError`] aggregates them for startup code and HTTP
 //! handlers.
 //!
-//! Currently only the errors needed at startup exist: configuration errors
-//! (from `config`, P005/P006) and I/O errors from binding or serving the
-//! HTTP server (P004). Database, authentication, and gameplay error variants
-//! are added by their own later tasks.
+//! Currently the errors needed at startup exist: configuration errors
+//! (from `config` and `pg_config`, P005/P012), database pool errors
+//! (from `db`, P013), and I/O errors from binding or serving the HTTP
+//! server (P004). Authentication and gameplay error variants are added by
+//! their own later tasks.
 
 use std::io;
 
@@ -17,6 +18,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use thiserror::Error;
+
+use crate::db::DbError;
 
 /// Errors that can occur while loading configuration from the environment.
 #[derive(Debug, Error)]
@@ -40,17 +43,41 @@ pub enum ConfigError {
         #[source]
         source: std::num::ParseIntError,
     },
+
+    /// The `PGHOST` value is neither a valid IP address nor a valid hostname.
+    #[error("invalid PGHOST value '{value}': {reason}")]
+    InvalidPgHost {
+        /// The invalid value read from the environment.
+        value: String,
+        /// Why the value was rejected.
+        reason: String,
+    },
+
+    /// The `PGPORT` value is not a valid port number.
+    #[error("invalid PGPORT value '{value}': expected a number between 0 and 65535")]
+    InvalidPgPort {
+        /// The invalid value read from the environment.
+        value: String,
+        /// Why the value could not be parsed.
+        #[source]
+        source: std::num::ParseIntError,
+    },
 }
 
 /// Top-level application error returned by startup code and HTTP handlers.
 ///
-/// The `#[from]` attributes let callers use `?` directly: a [`ConfigError`]
-/// or an [`io::Error`] converts into an `AppError` automatically.
+/// The `#[from]` attributes let callers use `?` directly: a [`ConfigError`],
+/// a [`DbError`], or an [`io::Error`] converts into an `AppError`
+/// automatically.
 #[derive(Debug, Error)]
 pub enum AppError {
     /// Configuration could not be loaded. Fatal at startup.
     #[error(transparent)]
     Config(#[from] ConfigError),
+
+    /// Creating the PostgreSQL connection pool failed. Fatal at startup.
+    #[error(transparent)]
+    Database(#[from] DbError),
 
     /// An I/O operation (for example binding the server socket) failed.
     #[error("I/O error: {0}")]
@@ -96,6 +123,31 @@ mod tests {
         }
     }
 
+    fn invalid_pg_port() -> ConfigError {
+        ConfigError::InvalidPgPort {
+            value: "abc".to_string(),
+            source: "abc"
+                .parse::<u16>()
+                .expect_err("abc is not a valid pg port"),
+        }
+    }
+
+    fn invalid_pg_host() -> ConfigError {
+        ConfigError::InvalidPgHost {
+            value: "not a host".to_string(),
+            reason: "expected an IP address or a hostname".to_string(),
+        }
+    }
+
+    fn create_pool_error() -> DbError {
+        DbError::CreatePool {
+            source: sqlx::Error::Io(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "invalid database URL",
+            )),
+        }
+    }
+
     #[test]
     fn config_error_display_keeps_user_facing_message() {
         assert_eq!(
@@ -110,11 +162,64 @@ mod tests {
     }
 
     #[test]
+    fn pg_config_error_display_keeps_user_facing_message() {
+        assert_eq!(
+            invalid_pg_port().to_string(),
+            "invalid PGPORT value 'abc': expected a number between 0 and 65535"
+        );
+    }
+
+    #[test]
+    fn pg_config_error_keeps_parse_error_as_source() {
+        assert!(invalid_pg_port().source().is_some());
+    }
+
+    #[test]
+    fn pg_host_error_display_includes_value_and_reason() {
+        assert_eq!(
+            invalid_pg_host().to_string(),
+            "invalid PGHOST value 'not a host': expected an IP address or a hostname"
+        );
+    }
+
+    #[test]
     fn app_error_wraps_config_error_transparently() {
         let err: AppError = invalid_port().into();
         assert_eq!(
             err.to_string(),
             "invalid PORT value 'abc': expected a number between 0 and 65535"
+        );
+        assert_eq!(err.status_code(), StatusCode::INTERNAL_SERVER_ERROR);
+    }
+
+    #[test]
+    fn app_error_wraps_pg_config_error_transparently() {
+        let err: AppError = invalid_pg_port().into();
+        assert_eq!(
+            err.to_string(),
+            "invalid PGPORT value 'abc': expected a number between 0 and 65535"
+        );
+        assert_eq!(err.status_code(), StatusCode::INTERNAL_SERVER_ERROR);
+    }
+
+    #[test]
+    fn app_error_wraps_pg_host_error_transparently() {
+        let err: AppError = invalid_pg_host().into();
+        assert_eq!(
+            err.to_string(),
+            "invalid PGHOST value 'not a host': expected an IP address or a hostname"
+        );
+        assert_eq!(err.status_code(), StatusCode::INTERNAL_SERVER_ERROR);
+    }
+
+    #[test]
+    fn app_error_wraps_database_error_transparently() {
+        let db_err = create_pool_error();
+        assert!(db_err.source().is_some());
+        let err: AppError = db_err.into();
+        assert_eq!(
+            err.to_string(),
+            "failed to create PostgreSQL connection pool"
         );
         assert_eq!(err.status_code(), StatusCode::INTERNAL_SERVER_ERROR);
     }
