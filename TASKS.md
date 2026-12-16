@@ -81,49 +81,49 @@ Status values: Not started, Completed, [~] In progress, [!] Blocked.
   - Description: Define database connection configuration (host, port, database, user, password).
   - Acceptance criteria: Database config reads from environment variables.
   - Dependencies: P005.
-  - Status: Not started.
+  - Status: Completed.
 
 - [x] P013 – Implement SQLx connection pool
   - Description: Create and manage a sqlx::PgPool connection pool.
   - Acceptance criteria: Pool initialization compiles; connection to PostgreSQL succeeds when DB available.
   - Dependencies: P012.
-  - Status: Not started.
+  - Status: Completed.
 
 - [x] P014 – Add database health check
   - Description: Implement a simple health check query against PostgreSQL.
   - Acceptance criteria: `/health` or equivalent returns OK when database reachable.
   - Dependencies: P013.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P015 – Create first SQLx migration
+- [x] P015 – Create first SQLx migration
   - Description: Set up migrations directory and first migration skeleton.
   - Acceptance criteria: migrations/ directory exists with migration files.
   - Dependencies: P013.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P016 – Add users table
+- [x] P016 – Add users table
   - Description: Create users table migration for authentication.
   - Acceptance criteria: Migration creates users table with id, email, password_hash, created_at.
   - Dependencies: P015.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P017 – Add player profiles table
+- [x] P017 – Add player profiles table
   - Description: Create player profiles table migration.
   - Acceptance Criteria: Migration creates player_profiles table linked to users.
   - Dependencies: P016.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P018 – Add ships table
+- [x] P018 – Add ships table
   - Description: Create ships table migration.
   - Acceptance criteria: Migration creates ships table linked to player profiles.
   - Dependencies: P017.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P019 – Add sessions table
+- [x] P019 – Add sessions table
   - Description: Create sessions table migration for authentication sessions.
   - Acceptance criteria: Migration creates sessions table linked to users.
   - Dependencies: P016.
-  - Status: Not started.
+  - Status: Completed.
 
 - [ ] P020 – Document database schema
   - Description: Create docs/DATABASE.md with schema, ER diagram, migration workflow.
