@@ -8,6 +8,7 @@ target/
 
 # Local secrets instructions (never commit)
 SECRETS_INSTRUCTIONS.md
+poc-frontend/
 
 # IDE / editor configuration
 .vscode/
