@@ -40,7 +40,14 @@ mod ships;
 mod websocket;
 mod world;
 
-use axum::{extract::State, http::StatusCode, routing::get, Json, Router};
+use axum::{
+    extract::{Request, State},
+    http::{header, HeaderValue, Method, StatusCode},
+    middleware::{self, Next},
+    response::{IntoResponse, Response},
+    routing::get,
+    Json, Router,
+};
 use serde::Serialize;
 use sqlx::PgPool;
 use tokio::net::TcpListener;
@@ -111,7 +118,8 @@ async fn run() -> Result<()> {
         .nest("/players", players::router())
         .nest("/ships", ships::router())
         .with_state(pool.clone())
-        .merge(websocket::router(ws_state));
+        .merge(websocket::router(ws_state))
+        .layer(middleware::from_fn(cors_middleware));
 
     let listener = TcpListener::bind(bind_addr).await?;
     info!("ship-mmo-backend listening on http://{bind_addr}");
@@ -127,6 +135,30 @@ async fn run() -> Result<()> {
     pool.close().await;
     info!("ship-mmo-backend stopped cleanly");
     Ok(())
+}
+
+/// Adds permissive CORS headers for browser clients (including `file://` and local dev servers).
+async fn cors_middleware(req: Request, next: Next) -> Response {
+    let mut response = if req.method() == Method::OPTIONS {
+        StatusCode::NO_CONTENT.into_response()
+    } else {
+        next.run(req).await
+    };
+
+    let headers = response.headers_mut();
+    headers.insert(
+        header::ACCESS_CONTROL_ALLOW_ORIGIN,
+        HeaderValue::from_static("*"),
+    );
+    headers.insert(
+        header::ACCESS_CONTROL_ALLOW_METHODS,
+        HeaderValue::from_static("GET, POST, PATCH, DELETE, OPTIONS"),
+    );
+    headers.insert(
+        header::ACCESS_CONTROL_ALLOW_HEADERS,
+        HeaderValue::from_static("Content-Type, Authorization"),
+    );
+    response
 }
 
 /// Placeholder root handler proving that the HTTP server responds.

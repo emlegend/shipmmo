@@ -54,10 +54,17 @@ pub async fn register_user(
             .await;
 
     match result {
-        Ok(row) => Ok(RegisterResponse {
-            id: row.try_get("id")?,
-            email: row.try_get("email")?,
-        }),
+        Ok(row) => {
+            let id: Uuid = row.try_get("id")?;
+            let email: String = row.try_get("email")?;
+            let default_name = email.split('@').next().unwrap_or("Captain");
+            sqlx::query("INSERT INTO player_profiles (user_id, name) VALUES ($1, $2)")
+                .bind(id)
+                .bind(default_name)
+                .execute(pool)
+                .await?;
+            Ok(RegisterResponse { id, email })
+        }
         Err(sqlx::Error::Database(db_err)) if db_err.code().as_deref() == Some("23505") => {
             Err(AuthError::EmailAlreadyExists)
         }
