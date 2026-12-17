@@ -1,0 +1,31 @@
+# PostgreSQL service for local development.
+# Started with: docker compose up -d
+# Stopped with: docker compose down
+#
+# Default credentials match .env.example and PgConfig:
+#   POSTGRES_DB=ship_mmo, POSTGRES_USER=postgres, POSTGRES_PASSWORD=postgres
+# These are placeholders for local development only — never use in production.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ship-mmo-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ship_mmo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ship_mmo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+    name: ship-mmo-postgres-data

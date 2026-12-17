@@ -1,8 +1,8 @@
 # Project Progress
 
-Current phase: Phase 3 – Authentication & Beyond (post-database)
-Last completed task: P020
-Current task: P021
+Current phase: Phase 2 – Database
+Last completed task: P021
+Current task: P022
 Next task: P022
 
 ## Completed

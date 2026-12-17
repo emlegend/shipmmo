@@ -131,7 +131,7 @@ Status values: Not started, Completed, [~] In progress, [!] Blocked.
   - Dependencies: P018, P019.
   - Status: Completed.
 
-- [ ] P021 – Add Docker Compose for PostgreSQL
+- [x] P021 – Add Docker Compose for PostgreSQL
   - Description: Add docker-compose.yml to run PostgreSQL locally.
   - Acceptance criteria: docker-compose.yml exists; `docker compose up` starts PostgreSQL.
   - Dependencies: P012.
