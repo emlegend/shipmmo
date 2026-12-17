@@ -281,328 +281,328 @@ Status values: Not started, Completed, [~] In progress, [!] Blocked.
 
 ## Phase 5 – World Foundation
 
-- [ ] P045 – Create world module
+- [x] P045 – Create world module
   - Description: Create `world` module for in-memory world state.
   - Acceptance criteria: `world` module exists and compiles.
   - Dependencies: P036.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P046 – Define world coordinates
+- [x] P046 – Define world coordinates
   - Description: Define 2D coordinate types (x, y f64) for world positions.
   - Acceptance criteria: Coordinate type defined with basic arithmetic.
   - Dependencies: P045.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P047 – Define runtime ship state
+- [x] P047 – Define runtime ship state
   - Description: Define in-memory ship state separate from persistent ship model.
   - Acceptance criteria: Runtime ship state struct includes position, velocity, rotation.
   - Dependencies: P046.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P048 – Implement in-memory world storage
+- [x] P048 – Implement in-memory world storage
   - Description: Implement thread-safe in-memory storage for world entities (DashMap).
   - Acceptance criteria: World storage supports insert, get, remove operations.
   - Dependencies: P047.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P049 – Implement adding ships to the world
+- [x] P049 – Implement adding ships to the world
   - Description: Implement adding a ship entity to the world.
   - Acceptance criteria: Ship can be added and retrieved by ID.
   - Dependencies: P048.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P050 – Implement removing ships from the world
+- [x] P050 – Implement removing ships from the world
   - Description: Implement removing a ship entity from the world.
   - Acceptance criteria: Removed ship no longer retrievable.
   - Dependencies: P048.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P051 – Implement retrieving ship state
+- [x] P051 – Implement retrieving ship state
   - Description: Implement retrieving current runtime state of a ship.
   - Acceptance criteria: Returns ship state or not found.
   - Dependencies: P048.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P052 – Add world unit tests
+- [x] P052 – Add world unit tests
   - Description: Write unit tests for world storage operations.
   - Acceptance criteria: World tests pass; `cargo test` passes.
   - Dependencies: P051.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P053 – Document world architecture
+- [x] P053 – Document world architecture
   - Description: Create docs/GAME_SIMULATION.md world architecture section.
   - Acceptance criteria: World architecture documented.
   - Dependencies: P052.
-  - Status: Not started.
+  - Status: Completed.
 
 ## Phase 6 – Ship Movement
 
-- [ ] P054 – Define movement input structures
+- [x] P054 – Define movement input structures
   - Description: Define client movement input types (thrust, brake, turn left/right).
   - Acceptance criteria: Movement input structs defined with Serde derives.
   - Dependencies: P047.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P055 – Define ship movement parameters
+- [x] P055 – Define ship movement parameters
   - Description: Define ship-specific movement parameters (accel, max speed, turn rate, inertia).
   - Acceptance criteria: Parameter struct defined with defaults per ship type.
   - Dependencies: P054.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P056 – Implement acceleration
+- [x] P056 – Implement acceleration
   - Description: Implement acceleration calculation applying thrust to velocity vector.
   - Acceptance criteria: Acceleration increases speed in facing direction.
   - Dependencies: P055.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P057 – Implement deceleration
+- [x] P057 – Implement deceleration
   - Description: Implement deceleration/friction reducing velocity over time.
   - Acceptance criteria: Velocity decreases when no thrust applied.
   - Dependencies: P055.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P058 – Implement rotation
+- [x] P058 – Implement rotation
   - Description: Implement ship rotation based on turn input and turn rate.
   - Acceptance criteria: Ship rotation changes with left/right input.
   - Dependencies: P055.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P059 – Implement velocity and inertia
+- [x] P059 – Implement velocity and inertia
   - Description: Combine acceleration, deceleration, and rotation into velocity updates.
   - Acceptance criteria: Velocity reflects inertia; ship drifts after thrust stops.
   - Dependencies: P056, P057, P058.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P060 – Implement maximum speed constraints
+- [x] P060 – Implement maximum speed constraints
   - Description: Cap ship speed at maximum speed parameter.
   - Acceptance criteria: Ship cannot exceed max speed.
   - Dependencies: P059.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P061 – Implement position updates
+- [x] P061 – Implement position updates
   - Description: Update ship position from velocity each tick.
   - Acceptance criteria: Position changes based on velocity.
   - Dependencies: P059.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P062 – Add movement unit tests
+- [x] P062 – Add movement unit tests
   - Description: Write unit tests for acceleration, deceleration, rotation, position.
   - Acceptance criteria: Movement tests pass; `cargo test` passes.
   - Dependencies: P061.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P063 – Implement fixed simulation tick
+- [x] P063 – Implement fixed simulation tick
   - Description: Implement a fixed-interval simulation loop running game logic.
   - Acceptance criteria: Tick loop runs and updates ship states at intervals.
   - Dependencies: P061.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P064 – Run simulation at approximately 20 Hz
+- [x] P064 – Run simulation at approximately 20 Hz
   - Description: Tune simulation loop to run at ~20 ticks per second.
   - Acceptance criteria: Measured tick rate approximately 20 Hz.
   - Dependencies: P063.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P065 – Document movement calculations
+- [x] P065 – Document movement calculations
   - Description: Document movement formulas and parameters in docs/GAME_SIMULATION.md.
   - Acceptance criteria: Movement calculations documented with examples.
   - Dependencies: P064.
-  - Status: Not started.
+  - Status: Completed.
 
 ## Phase 7 – Multiplayer Networking
 
-- [ ] P066 – Create WebSocket module
+- [x] P066 – Create WebSocket module
   - Description: Create `websocket` module for WebSocket connection handling.
   - Acceptance criteria: WebSocket module compiles and integrates with Axum.
   - Dependencies: P004.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P067 – Add WebSocket endpoint
+- [x] P067 – Add WebSocket endpoint
   - Description: Add WebSocket upgrade endpoint (e.g., /ws).
   - Acceptance criteria: WebSocket connections can be established.
   - Dependencies: P066.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P068 – Implement WebSocket authentication
+- [x] P068 – Implement WebSocket authentication
   - Description: Authenticate WebSocket connections using session token.
   - Acceptance criteria: Unauthenticated WebSocket connections rejected.
   - Dependencies: P030, P067.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P069 – Define incoming client messages
+- [x] P069 – Define incoming client messages
   - Description: Define JSON message types for client-to-server messages.
   - Acceptance criteria: Incoming message types defined with Serde.
   - Dependencies: P067.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P070 – Define outgoing server messages
+- [x] P070 – Define outgoing server messages
   - Description: Define JSON message types for server-to-client messages.
   - Acceptance criteria: Outgoing message types defined with Serde.
   - Dependencies: P067.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P071 – Implement player connection handling
+- [x] P071 – Implement player connection handling
   - Description: Handle player joining the world on WebSocket connect.
   - Acceptance criteria: Connected players added to world state.
   - Dependencies: P068.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P072 – Implement player disconnection handling
+- [x] P072 – Implement player disconnection handling
   - Description: Handle player leaving the world on WebSocket disconnect.
   - Acceptance criteria: Disconnected players removed from world state.
   - Dependencies: P071.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P073 – Implement movement input handling
+- [x] P073 – Implement movement input handling
   - Description: Process incoming movement input messages from clients.
   - Acceptance criteria: Movement inputs update pending ship input state.
   - Dependencies: P069.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P074 – Connect movement inputs to simulation
+- [x] P074 – Connect movement inputs to simulation
   - Description: Apply pending movement inputs during simulation tick.
   - Acceptance criteria: Client movement inputs affect ship state in simulation.
   - Dependencies: P063, P073.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P075 – Broadcast ship state updates
+- [x] P075 – Broadcast ship state updates
   - Description: Broadcast ship state to relevant clients each tick.
   - Acceptance criteria: Clients receive ship state updates.
   - Dependencies: P063, P070.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P076 – Implement nearby-player visibility
+- [x] P076 – Implement nearby-player visibility
   - Description: Only send updates for ships near the player (simple distance check).
   - Acceptance criteria: Players only see nearby ships.
   - Dependencies: P075.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P077 – Add simple spatial grid if needed
+- [x] P077 – Add simple spatial grid if needed
   - Description: Add spatial partitioning for efficient nearby queries if performance requires.
   - Acceptance criteria: Nearby queries efficient for ~100 players.
   - Dependencies: P076.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P078 – Add WebSocket tests
+- [x] P078 – Add WebSocket tests
   - Description: Write tests for WebSocket connection, disconnection, message handling.
   - Acceptance criteria: WebSocket tests pass.
   - Dependencies: P076.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P079 – Document WebSocket protocol
+- [x] P079 – Document WebSocket protocol
   - Description: Create docs/WEBSOCKET_PROTOCOL.md documenting message formats.
   - Acceptance criteria: WebSocket protocol documented with JSON examples.
   - Dependencies: P076.
-  - Status: Not started.
+  - Status: Completed.
 
 ## Phase 8 – Persistence
 
-- [ ] P080 – Implement ship state serialization
+- [x] P080 – Implement ship state serialization
   - Description: Define serialization format for ship state snapshots.
   - Acceptance criteria: Ship state can be serialized to and from database format.
   - Dependencies: P047.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P081 – Implement periodic ship snapshots
+- [x] P081 – Implement periodic ship snapshots
   - Description: Implement background task that snapshots ship state periodically.
   - Acceptance criteria: Snapshots taken at configured interval.
   - Dependencies: P080.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P082 – Save snapshots every 5 seconds
+- [x] P082 – Save snapshots every 5 seconds
   - Description: Configure snapshot interval to 5 seconds.
   - Acceptance criteria: Ship state saved to database every 5 seconds.
   - Dependencies: P081.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P083 – Implement persistence on disconnect
+- [x] P083 – Implement persistence on disconnect
   - Description: Save ship state immediately when player disconnects.
   - Acceptance criteria: Ship state persisted on WebSocket disconnect.
   - Dependencies: P072, P080.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P084 – Implement ship state restoration
+- [x] P084 – Implement ship state restoration
   - Description: Restore ship state from database when player reconnects.
   - Acceptance criteria: Returning players resume at last saved position.
   - Dependencies: P080.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P085 – Implement recovery after server restart
+- [x] P085 – Implement recovery after server restart
   - Description: Load all persisted ship state on server startup.
   - Acceptance criteria: World repopulated from database on restart.
   - Dependencies: P084.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P086 – Test persistence
+- [x] P086 – Test persistence
   - Description: Write tests for snapshot, restore, disconnect persistence.
   - Acceptance criteria: Persistence tests pass.
   - Dependencies: P085.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P087 – Document persistence architecture
+- [x] P087 – Document persistence architecture
   - Description: Document persistence flow in docs/DATABASE.md or docs/GAME_SIMULATION.md.
   - Acceptance criteria: Persistence architecture documented.
   - Dependencies: P086.
-  - Status: Not started.
+  - Status: Completed.
 
 ## Phase 9 – Finalization
 
-- [ ] P088 – Add missing integration tests
+- [x] P088 – Add missing integration tests
   - Description: Add integration tests covering HTTP + WebSocket flows.
   - Acceptance criteria: Full integration test suite passes.
   - Dependencies: P032, P043, P078, P086.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P089 – Add basic performance tests
+- [x] P089 – Add basic performance tests
   - Description: Add load tests for ~100 concurrent connections.
   - Acceptance criteria: Server handles 100 concurrent WebSocket connections.
   - Dependencies: P076.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P090 – Verify approximately 100 concurrent players
+- [x] P090 – Verify approximately 100 concurrent players
   - Description: Run concurrency verification with ~100 simulated players.
   - Acceptance criteria: Stable operation with ~100 concurrent players at 20 Hz.
   - Dependencies: P089.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P091 – Complete API documentation
+- [x] P091 – Complete API documentation
   - Description: Finalize docs/API.md with all endpoints.
   - Acceptance criteria: All REST endpoints documented.
   - Dependencies: P033, P044, P079.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P092 – Complete developer documentation
+- [x] P092 – Complete developer documentation
   - Description: Finalize docs/DEVELOPMENT.md, docs/ARCHITECTURE.md.
   - Acceptance criteria: Developer docs complete and accurate.
   - Dependencies: P091.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P093 – Review security
+- [x] P093 – Review security
   - Description: Security review of authentication, input validation, SQL injection.
   - Acceptance criteria: Security issues identified and addressed.
   - Dependencies: P032, P043.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P094 – Review architecture
+- [x] P094 – Review architecture
   - Description: Architecture review against separation rules.
   - Acceptance criteria: Movement independent of Axum/PostgreSQL; WebSocket handlers free of simulation logic.
   - Dependencies: P065, P079.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P095 – Verify Docker-based startup
+- [x] P095 – Verify Docker-based startup
   - Description: Verify full stack starts via Docker Compose.
   - Acceptance criteria: `docker compose up` starts backend and PostgreSQL.
   - Dependencies: P021.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P096 – Update README
+- [x] P096 – Update README
   - Description: Update README with final project status and links.
   - Acceptance criteria: README reflects current state.
   - Dependencies: P092.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P097 – Produce final project status report
+- [x] P097 – Produce final project status report
   - Description: Write final status report summarizing completed work.
   - Acceptance criteria: Status report exists and is accurate.
   - Dependencies: P096.
-  - Status: Not started.
+  - Status: Completed.

@@ -33,9 +33,12 @@ mod config;
 mod db;
 mod error;
 mod logging;
+mod persistence;
 mod pg_config;
 mod players;
 mod ships;
+mod websocket;
+mod world;
 
 use axum::{extract::State, http::StatusCode, routing::get, Json, Router};
 use serde::Serialize;
@@ -76,13 +79,39 @@ async fn run() -> Result<()> {
     let pool = db::create_pool(&config.pg).await?;
     info!("connected to PostgreSQL pool");
 
+    let world = world::WorldState::new();
+    match persistence::recover_world_on_startup(&pool, &world).await {
+        Ok(count) => info!("recovered {count} ship(s) from database"),
+        Err(err) => tracing::warn!("startup world recovery skipped: {err}"),
+    }
+
+    let (broadcast_tx, _) = tokio::sync::broadcast::channel(64);
+    let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
+    let sim_handle = tokio::spawn(world::run_simulation_loop(
+        world.clone(),
+        Some(broadcast_tx.clone()),
+        shutdown_rx.clone(),
+    ));
+    let persist_handle = tokio::spawn(persistence::run_persistence_loop(
+        pool.clone(),
+        world.clone(),
+        shutdown_rx,
+    ));
+
+    let ws_state = websocket::WsState {
+        pool: pool.clone(),
+        world,
+        broadcast_tx,
+    };
+
     let app = Router::new()
         .route("/", get(root_handler))
         .route("/health", get(health_handler))
         .nest("/auth", auth::router())
         .nest("/players", players::router())
         .nest("/ships", ships::router())
-        .with_state(pool.clone());
+        .with_state(pool.clone())
+        .merge(websocket::router(ws_state));
 
     let listener = TcpListener::bind(bind_addr).await?;
     info!("ship-mmo-backend listening on http://{bind_addr}");
@@ -90,6 +119,10 @@ async fn run() -> Result<()> {
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())
         .await?;
+
+    let _ = shutdown_tx.send(true);
+    let _ = sim_handle.await;
+    let _ = persist_handle.await;
 
     pool.close().await;
     info!("ship-mmo-backend stopped cleanly");
