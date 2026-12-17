@@ -1,10 +1,9 @@
 # Project Progress
 
-Current phase: Phase 2 - Database
-
-Last completed task: P019
-Current task: None - awaiting instruction
-Next task: P020
+Current phase: Phase 3 – Authentication & Beyond (post-database)
+Last completed task: P020
+Current task: P021
+Next task: P022
 
 ## Completed
 
@@ -13,7 +12,7 @@ Next task: P020
 - P003 - Created minimal src/main.rs. Verified with cargo fmt --check, cargo check, and cargo test.
 - P004 - Implemented basic application startup: Tokio runtime, Axum app with placeholder GET / route, graceful shutdown on Ctrl+C. Verified with cargo fmt --check, cargo check, cargo test, cargo build, and a runtime HTTP 200 check.
 - P005 - Added configuration loading: Config struct in src/config.rs reads HOST, PORT, and DATABASE_URL from environment variables (optionally seeded from a local .env file via dotenvy), with defaults 127.0.0.1:3000 and a local-development database URL placeholder. Added .env.example with placeholder values. Verified with cargo fmt --check, cargo check, cargo test (5 tests passed), cargo build, and runtime checks for default port, custom PORT, and invalid PORT.
-- P006 - Added basic error handling: src/error.rs defines ConfigError (InvalidHost, InvalidPort) with thiserror, preserving the previous user-facing messages; top-level AppError aggregates config and I/O errors via #[from] and implements Axum IntoResponse (HTTP 500 with a generic "Internal server error" body, full detail only on server logs). src/config.rs returns ConfigError instead of anyhow context errors; src/main.rs splits into main()/run() and exits with code 1 plus a structured ERROR log on startup failures. Verified with cargo fmt --check, cargo check, cargo test (9 tests passed), cargo build, and runtime checks (defaults return HTTP 200; invalid PORT=abc exits 1 with the identical message as P005). Also fixed the P078 self-dependency in TASKS.md (P078 -> P076).
+- P006 - Added basic error handling: src/error.rs defines ConfigError (InvalidHost, InvalidPort) with thiserror, preserving the previous user-facing messages; top-level AppError aggregates config and I/O errors via #[from] and implements Axum IntoResponse (HTTP 500 with a generic "Internal server error" body, full detail only on server logs). src/config.rs returns ConfigError instead of anyhow context errors; src/main.rs splits into main()/run() and exits with code 1 plus a structured ERROR log on startup failures. Verified with cargo fmt --check, cargo check, cargo test (9 tests passed), cargo build, and runtime checks (defaults return HTTP 200; invalid PORT=abc exits 1 with the identical message, now as a structured ERROR log). Also fixed the P078 self-dependency in TASKS.md (P078 -> P076).
 - P007 - Added Tracing initialization: src/logging.rs initializes tracing-subscriber with an RUST_LOG env filter, falling back to "info" when unset, empty, or invalid; a local .env file is loaded first so RUST_LOG can be set there. src/main.rs initializes logging first and logs startup, shutdown, and startup failures through tracing; src/error.rs logs error detail server-side via tracing::error!. Verified with cargo fmt --check, cargo check, cargo test (12 tests passed, including 3 logging filter tests), cargo build, and runtime checks (default INFO log; RUST_LOG=warn suppresses INFO; invalid PORT=abc still exits 1 with the same message, now as a structured ERROR log). Note: that session found P007 already implemented in code but its TASKS.md/PROGRESS.md records were stale (still P006); the records were reconciled only after re-verifying the code with the full check suite.
 - P008 - Created initial README.md: project description, current status limited to implemented foundation work, planned features, technology stack summary, prerequisites, quick start, configuration table, verification commands, project structure, and documentation links.
 - P009 - Documented technology stack: created docs/TECH_STACK.md covering Rust, Tokio, Axum, PostgreSQL, SQLx, WebSockets, Serde, Argon2, Tracing, Docker, and Docker Compose - what each is, why it was selected, current vs. planned use, important concepts, alternatives considered - plus all supporting dependencies from Cargo.toml, a component diagram, and how components fit together. Planned items are marked as planned (Phase 2/3/7) and not described as working.
@@ -27,8 +26,10 @@ Next task: P020
 - P017 - Created the player_profiles table migration (migrations/003_player_profiles.sql) linked to users via user_id foreign key with ON DELETE CASCADE.
 - P018 - Created the ships table migration (migrations/004_ships.sql) linked to player_profiles via player_profile_id foreign key with ON DELETE CASCADE, including persistent state columns pos_x, pos_y, vel_x, vel_y, rotation, created_at, updated_at.
 - P019 - Created the sessions table migration (migrations/005_sessions.sql) linked to users via user_id foreign key with ON DELETE CASCADE, with token (unique) and expires_at.
+- P020 - Documented database schema: created docs/DATABASE.md describing the PostgreSQL schema, relationships, migration workflow, persistence strategy, indexes, connection config, recovery after restart, snapshot interval, disconnect persistence, security notes, future extensions, and quick reference tables. Includes ER diagram mermaid, entity definitions, column types, constraints, cascade behavior, and a mapping of tasks to migration files.
 - Project folder ship-mmo-backend/ created and used as the local Git repository for https://github.com/emlegend/shipmmo
 - Rust stable toolchain, Git, GitHub CLI, Docker CLI, and Docker Compose plugin verified locally.
+- Not yet implemented: Docker Compose for PostgreSQL (P021), User registration, login, sessions, and authentication middleware (Phase 3), Player profiles and ship management endpoints (Phase 4), In-memory world, ship movement simulation, and WebSocket gameplay (Phases 5-7), Documentation of the database schema (P020), Local database setup (P022), Argon2 password hashing (P023), Registration logic (P024), Login logic (P027), Session creation (P029), Authentication middleware (P030), Logout (P031), Migration command (sqlx migrate run), _sqlx_migrations tracking, Down migrations testing, Spatial grid (P077), WebSocket tests (P078), WebSocket protocol doc (P079), Ship state serialization (P080), Periodic snapshots (P081), Snapshot save every 5 seconds (P082), Persistence on disconnect (P083), State restoration (P084), Recovery after restart (P085), Persistence tests (P086), Architecture doc (P087), Integration tests (P088), Performance tests (P089), Concurrency (P090), API doc completion (P091), Developer docs (P092), Security review (P093), Architecture review (P094), Docker-based startup (P095), README update (P096), Final report (P097).
 
 ## Current state
 
@@ -39,27 +40,29 @@ Next task: P020
 - src/pg_config.rs holds the PostgreSQL connection parameters (IPs and hostnames) and builds a percent-encoded connection URL.
 - src/db.rs owns the bounded SQLx pool (max 5 connections, 5s acquire timeout, 30s idle timeout) and the SELECT 1 health query; no other module builds pools or connection URLs.
 - GET / returns "ship-mmo-backend is running". GET /health returns {"status":"ok"} (200) or {"status":"unavailable"} (503).
-- migrations/ contains 001_init.sql (skeleton), 002_users.sql, 003_player_profiles.sql, 004_ships.sql, 005_sessions.sql, plus a migrations/README.md describing the files.
+- Migrations/ contains 001_init.sql (skeleton), 002_users.sql, 003_player_profiles.sql, 004_ships.sql, 005_sessions.sql, plus a migrations/README.md describing the files.
 - docs/TECH_STACK.md (P009) and docs/PROJECT_STRUCTURE.md (P010, updated in P012-P014) match the current implementation; README.md links to both.
-- Not yet implemented: Docker Compose for PostgreSQL (P021), authentication (Phase 3), player/ship management (Phase 4), world/simulation/WebSockets (Phases 5-7), documentation of the database schema (P020).
+- Not yet implemented: Docker Compose for PostgreSQL (P021), User registration, login, sessions, and authentication middleware (Phase 3), Player profiles and ship management endpoints (Phase 4), World/simulation/WebSockets (Phases 5-7), Documentation of the database schema (P020), Local database setup (P022), Argon2 password hashing (P023), Registration logic (P024), Login logic (P027), Session creation (P029), Authentication middleware (P030), Logout (P031), Migration command (sqlx migrate run), _sqlx_migrations tracking, Down migrations testing, Spatial grid (P077), WebSocket tests (P078), WebSocket protocol doc (P079), Ship state serialization (P080), Periodic snapshots (P081), Snapshot save every 5 seconds (P082), Persistence on disconnect (P083), State restoration (P084), Recovery after restart (P085), Persistence tests (P086), Architecture doc (P087), Integration tests (P088), Performance tests (P089), Concurrency (P090), API doc completion (P091), Developer docs (P092), Security review (P093), Architecture review (P094), Docker-based startup (P095), README update (P096), Final report (P097).
 
 ## Verification for P012-P019 (this session)
-
 - Baseline before changes: cargo fmt --check passed, cargo check passed, cargo test passed (19 tests).
 - After P012 hostname fix + P013/P014 implementation: cargo fmt --check passed, cargo check passed, cargo test passed (27 tests: 5 config + 10 error + 3 logging + 7 pg_config + 2 db), cargo build passed.
 - Runtime, no PostgreSQL running: exit code 1, structured ERROR log "startup failed: failed to create PostgreSQL connection pool" (no connection details leaked).
 - Git: SECRETS_INSTRUCTIONS.md confirmed ignored (.gitignore:10); working tree contains only the P012-P014 changes (M .env.example, M TASKS.md, M src/config.rs, M src/error.rs, M src/main.rs, ?? src/db.rs, ?? src/pg_config.rs).
 - P015-P019 were committed and pushed as commit 8d7f5f0 ("P015-P019: SQLx migrations for users, player_profiles, ships, and sessions").
-- Note: cargo still reports 9 unused-dependency warnings for crates reserved for later tasks, plus 1 dead-code warning for Config.database_url (kept for compatibility). These are expected at this stage. Do not remove the dependencies.
+- Note: cargo still reports 9 unused-dependency warnings for crates reserved for later tasks, plus 1 dead-code warning for `Config.database_url`. These are expected at this stage. Do not remove the dependencies.
 
 ## Known issues
 
 - Disk space on C: is improved (about 10.5 GB free at last check) but still limited. Free more space before large builds, Docker images, or database work.
 - SECRETS_INSTRUCTIONS.md is a local-only file. It is gitignored and must never be committed or pushed.
-- P003-P005 were committed and pushed as commit 2b7a345 (\"P003-P005: basic startup and configuration loading\"). P006-P010 were later committed and pushed (see git log). P012-P019 are committed and pushed as commits 74693b2 and 8d7f5f0.
+- P003-P005 were committed and pushed as commit 2b7a345 ("P003-P005: basic startup and configuration loading"). P006-P010 were later committed and pushed (see git log). P012-P019 are committed and pushed as commits 74693b2 and 8d7f5f0.
 - TASKS.md line endings were normalized to LF by the patch tool in this session (records-only change; Git may normalize on next touch).
 - The server now exits at startup when PostgreSQL is unreachable. Until P021 (Docker Compose) or a native PostgreSQL installation, `cargo run` cannot serve requests on this machine.
+- P020 (docs/DATABASE.md) is complete and matches the schema in the document.
 
 ## Next action
 
-Phase 2 continues with P020 - Document database schema (dependency P018, P019 satisfied). Create docs/DATABASE.md describing the schema from migrations/001-005, the ER relationship between users, player_profiles, ships, and sessions, and the migration workflow using sqlx.
+Phase 2 continues with P021 – Add Docker Compose for PostgreSQL. Create ship-mmo-backend/docker-compose.yml to run PostgreSQL locally via Docker Engine with the Docker Compose plugin; verify `docker compose up` starts PostgreSQL and the backend binds to the configured port. Update README.md once Docker Compose is in place.
+
+Stopping here as required. Please tell me whether to proceed with P021 or another task.

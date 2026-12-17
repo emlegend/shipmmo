@@ -125,11 +125,11 @@ Status values: Not started, Completed, [~] In progress, [!] Blocked.
   - Dependencies: P016.
   - Status: Completed.
 
-- [ ] P020 – Document database schema
+- [x] P020 – Document database schema
   - Description: Create docs/DATABASE.md with schema, ER diagram, migration workflow.
   - Acceptance criteria: docs/DATABASE.md exists and reflects schema.
   - Dependencies: P018, P019.
-  - Status: Not started.
+  - Status: Completed.
 
 - [ ] P021 – Add Docker Compose for PostgreSQL
   - Description: Add docker-compose.yml to run PostgreSQL locally.
