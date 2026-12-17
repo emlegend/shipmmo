@@ -1,13 +1,23 @@
 # Development Guide
 
-This guide explains how to set up and run the `ship-mmo-backend` project locally, including starting and configuring the local PostgreSQL database.
+This guide explains how to set up and run the `ship-mmo-backend` project locally with PostgreSQL running directly on the host machine.
 
 ## Prerequisites
 
 - Rust stable toolchain (`cargo`, `rustc`)
 - Git
-- Docker Engine with the Docker Compose plugin (`docker compose`)
+- PostgreSQL 16+ installed locally on the host
 - Optional: `sqlx-cli` for running SQLx migrations manually (`cargo install sqlx-cli --no-default-features --features postgres`)
+
+## Local PostgreSQL Setup (Host)
+
+1. Install PostgreSQL for your OS (for example via the official PostgreSQL installer on Windows, `brew install postgresql@17` on macOS, or `apt install postgresql` on Ubuntu/Debian) and ensure the PostgreSQL service is running on port `5432`.
+
+2. Create the `ship_mmo` database (using `psql` or pgAdmin):
+
+```sql
+CREATE DATABASE ship_mmo;
+```
 
 ## Environment Configuration
 
@@ -25,7 +35,7 @@ On Linux or macOS:
 cp .env.example .env
 ```
 
-2. Review the database settings in `.env`. The default local development values match `docker-compose.yml`:
+2. Update `.env` with your local host PostgreSQL credentials:
 
 | Variable | Default | Description |
 | --- | --- | --- |
@@ -33,45 +43,13 @@ cp .env.example .env
 | `PGPORT` | `5432` | PostgreSQL port |
 | `PGDATABASE` | `ship_mmo` | Database name |
 | `PGUSER` | `postgres` | Database user |
-| `PGPASSWORD` | `postgres` (in `docker-compose.yml`) | Database password (never commit real secrets) |
+| `PGPASSWORD` | empty | Your local PostgreSQL password (never commit real secrets) |
 
 Note: `DATABASE_URL` is also loaded for compatibility, and `sqlx-cli` uses it when running migrations.
 
-## Local PostgreSQL Setup (Docker Compose)
-
-A local PostgreSQL 17 instance is defined in `docker-compose.yml` at the root of `ship-mmo-backend/`.
-
-### Start PostgreSQL
-
-```powershell
-docker compose up -d
-```
-
-This starts the `ship-mmo-postgres` container on port `5432` with database `ship_mmo`, user `postgres`, and a persistent Docker volume `ship-mmo-postgres-data`.
-
-### Check Database Status
-
-```powershell
-docker compose ps
-```
-
-Wait until the container healthcheck reports `healthy` (runs `pg_isready -U postgres -d ship_mmo`).
-
-### Stop PostgreSQL
-
-```powershell
-docker compose down
-```
-
-To also remove the persistent database volume (wipes all local data):
-
-```powershell
-docker compose down -v
-```
-
 ## Running Migrations
 
-Database schema migrations live in `migrations/`. If you have `sqlx-cli` installed, apply them with:
+Database schema migrations live in `migrations/`. Apply them to your host PostgreSQL instance with:
 
 ```powershell
 sqlx migrate run
@@ -81,7 +59,7 @@ See [docs/DATABASE.md](DATABASE.md) for the full schema, ER diagram, and migrati
 
 ## Running the Backend
 
-Start the Rust server (requires PostgreSQL to be running and reachable):
+Start the Rust server (requires host PostgreSQL to be running and reachable):
 
 ```powershell
 cargo run
