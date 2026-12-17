@@ -135,149 +135,149 @@ Status values: Not started, Completed, [~] In progress, [!] Blocked.
   - Description: Add docker-compose.yml to run PostgreSQL locally.
   - Acceptance criteria: docker-compose.yml exists; `docker compose up` starts PostgreSQL.
   - Dependencies: P012.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P022 – Document local database setup
+- [x] P022 – Document local database setup
   - Description: Document how to start and configure PostgreSQL locally.
   - Acceptance criteria: docs/DEVELOPMENT.md includes database setup steps.
   - Dependencies: P021.
-  - Status: Not started.
+  - Status: Completed.
 
 ## Phase 3 – Authentication
 
-- [ ] P023 – Implement Argon2 password hashing
+- [x] P023 – Implement Argon2 password hashing
   - Description: Implement password hashing and verification utilities using Argon2.
   - Acceptance criteria: Hash and verify functions exist and work correctly.
   - Dependencies: P013.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P024 – Implement registration logic
+- [x] P024 – Implement registration logic
   - Description: Implement user registration business logic (create user, hash password).
   - Acceptance criteria: New users can be registered with unique email; duplicate email rejected.
   - Dependencies: P023.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P025 – Add registration endpoint
+- [x] P025 – Add registration endpoint
   - Description: Add HTTP POST /auth/register endpoint.
   - Acceptance criteria: Endpoint returns 201 on success, 400 on duplicate email.
   - Dependencies: P024.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P026 – Test registration
+- [x] P026 – Test registration
   - Description: Write unit/integration tests for registration endpoint.
   - Acceptance criteria: Tests pass; `cargo test` passes for registration.
   - Dependencies: P025.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P027 – Implement login logic
+- [x] P027 – Implement login logic
   - Description: Implement login business logic (verify password, create session).
   - Acceptance criteria: Valid credentials return session token; invalid rejected.
   - Dependencies: P023.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P028 – Add login endpoint
+- [x] P028 – Add login endpoint
   - Description: Add HTTP POST /auth/login endpoint.
   - Acceptance criteria: Endpoint returns session token on valid credentials.
   - Dependencies: P027.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P029 – Implement session creation
+- [x] P029 – Implement session creation
   - Description: Implement session token generation and storage.
   - Acceptance criteria: Session tokens are unique and stored in database.
   - Dependencies: P027.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P030 – Implement authentication middleware
+- [x] P030 – Implement authentication middleware
   - Description: Add middleware to validate session tokens on protected routes.
   - Acceptance criteria: Protected routes reject missing/invalid tokens with 401.
   - Dependencies: P029.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P031 – Implement logout
+- [x] P031 – Implement logout
   - Description: Implement session invalidation on logout.
   - Acceptance criteria: POST /auth/logout invalidates session.
   - Dependencies: P029.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P032 – Test authentication
+- [x] P032 – Test authentication
   - Description: Write tests for registration, login, logout, and middleware.
   - Acceptance criteria: All authentication tests pass.
   - Dependencies: P031.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P033 – Document authentication
+- [x] P033 – Document authentication
   - Description: Create docs/API.md authentication section and docs/WEBSOCKET_PROTOCOL.md auth section.
   - Acceptance criteria: Authentication documented in API.md.
   - Dependencies: P032.
-  - Status: Not started.
+  - Status: Completed.
 
 ## Phase 4 – Player and Ship Management
 
-- [ ] P034 – Implement player profile retrieval
+- [x] P034 – Implement player profile retrieval
   - Description: Implement logic to retrieve authenticated user's player profile.
   - Acceptance criteria: Authenticated request returns player profile.
   - Dependencies: P030.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P035 – Add player profile endpoint
+- [x] P035 – Add player profile endpoint
   - Description: Add HTTP GET /players/me endpoint.
   - Acceptance criteria: Endpoint returns player profile JSON.
   - Dependencies: P034.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P036 – Implement ship data models
+- [x] P036 – Implement ship data models
   - Description: Define Rust structs for ship state (position, velocity, rotation, type).
   - Acceptance criteria: Ship structs defined with Serde derives; compile cleanly.
   - Dependencies: P017.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P037 – Implement ship creation
+- [x] P037 – Implement ship creation
   - Description: Implement ship creation business logic linked to player.
   - Acceptance criteria: New ship created and persisted with default state.
   - Dependencies: P036.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P038 – Add ship creation endpoint
+- [x] P038 – Add ship creation endpoint
   - Description: Add HTTP POST /ships endpoint.
   - Acceptance criteria: Endpoint creates ship and returns ship data.
   - Dependencies: P037.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P039 – Implement ship ownership validation
+- [x] P039 – Implement ship ownership validation
   - Description: Validate that a ship belongs to the requesting player.
   - Acceptance criteria: Players cannot access ships owned by others.
   - Dependencies: P037.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P040 – Implement ship listing
+- [x] P040 – Implement ship listing
   - Description: Implement listing all ships owned by the authenticated player.
   - Acceptance criteria: GET /ships returns owned ships.
   - Dependencies: P039.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P041 – Implement ship detail retrieval
+- [x] P041 – Implement ship detail retrieval
   - Description: Implement retrieval of a single ship by ID with ownership check.
   - Acceptance criteria: GET /ships/:id returns ship if owned, 404/403 otherwise.
   - Dependencies: P039.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P042 – Implement ship updates
+- [x] P042 – Implement ship updates
   - Description: Implement updating ship metadata (name, type) with ownership validation.
   - Acceptance criteria: PATCH /ships/:id updates owned ship only.
   - Dependencies: P039.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P043 – Test ship management
+- [x] P043 – Test ship management
   - Description: Write tests for ship creation, listing, detail, updates, ownership.
   - Acceptance criteria: All ship management tests pass.
   - Dependencies: P042.
-  - Status: Not started.
+  - Status: Completed.
 
-- [ ] P044 – Document ship management
+- [x] P044 – Document ship management
   - Description: Document ship endpoints in docs/API.md.
   - Acceptance criteria: Ship endpoints documented with examples.
   - Dependencies: P043.
-  - Status: Not started.
+  - Status: Completed.
 
 ## Phase 5 – World Foundation
 

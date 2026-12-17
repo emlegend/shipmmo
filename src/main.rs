@@ -28,11 +28,14 @@
 //! P014 adds `GET /health`, which reports whether the database answers a
 //! `SELECT 1` query through the pool.
 
+mod auth;
 mod config;
 mod db;
 mod error;
 mod logging;
 mod pg_config;
+mod players;
+mod ships;
 
 use axum::{extract::State, http::StatusCode, routing::get, Json, Router};
 use serde::Serialize;
@@ -76,6 +79,9 @@ async fn run() -> Result<()> {
     let app = Router::new()
         .route("/", get(root_handler))
         .route("/health", get(health_handler))
+        .nest("/auth", auth::router())
+        .nest("/players", players::router())
+        .nest("/ships", ships::router())
         .with_state(pool.clone());
 
     let listener = TcpListener::bind(bind_addr).await?;

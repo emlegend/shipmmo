@@ -1,9 +1,9 @@
 # Project Progress
 
-Current phase: Phase 2 – Database
-Last completed task: P021
-Current task: P022
-Next task: P022
+Current phase: Phase 5 – World Foundation
+Last completed task: P044
+Current task: P045
+Next task: P045
 
 ## Completed
 
@@ -27,6 +27,10 @@ Next task: P022
 - P018 - Created the ships table migration (migrations/004_ships.sql) linked to player_profiles via player_profile_id foreign key with ON DELETE CASCADE, including persistent state columns pos_x, pos_y, vel_x, vel_y, rotation, created_at, updated_at.
 - P019 - Created the sessions table migration (migrations/005_sessions.sql) linked to users via user_id foreign key with ON DELETE CASCADE, with token (unique) and expires_at.
 - P020 - Documented database schema: created docs/DATABASE.md describing the PostgreSQL schema, relationships, migration workflow, persistence strategy, indexes, connection config, recovery after restart, snapshot interval, disconnect persistence, security notes, future extensions, and quick reference tables. Includes ER diagram mermaid, entity definitions, column types, constraints, cascade behavior, and a mapping of tasks to migration files.
+- P021 - Added Docker Compose for PostgreSQL: created docker-compose.yml for local PostgreSQL 17 development.
+- P022 - Documented local database setup: created docs/DEVELOPMENT.md covering environment configuration, starting/stopping PostgreSQL with Docker Compose, running SQLx migrations, starting the backend, and verification commands.
+- P023-P033 - Completed Phase 3 (Authentication): implemented Argon2 password hashing (`src/auth/password.rs`), auth models and error mapping (`src/auth/models.rs`), registration/login/session/logout business logic (`src/auth/service.rs`), Bearer token extractor (`src/auth/middleware.rs`), HTTP endpoints `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` (`src/auth/handlers.rs`, `src/auth/mod.rs`, wired in `src/main.rs`), unit/router tests, and documentation (`docs/API.md`, `docs/WEBSOCKET_PROTOCOL.md`).
+- P034-P044 - Completed Phase 4 (Player and Ship Management): implemented player profile retrieval and `GET /players/me` (`src/players/mod.rs`), ship models/errors (`src/ships/models.rs`), ship CRUD and ownership validation (`src/ships/service.rs`), HTTP endpoints `POST /ships`, `GET /ships`, `GET /ships/:id`, `PATCH /ships/:id` (`src/ships/handlers.rs`, `src/ships/mod.rs`, wired in `src/main.rs`), unit tests, and `docs/API.md` documentation.
 - Project folder ship-mmo-backend/ created and used as the local Git repository for https://github.com/emlegend/shipmmo
 - Rust stable toolchain, Git, GitHub CLI, Docker CLI, and Docker Compose plugin verified locally.
 - Not yet implemented: Docker Compose for PostgreSQL (P021), User registration, login, sessions, and authentication middleware (Phase 3), Player profiles and ship management endpoints (Phase 4), In-memory world, ship movement simulation, and WebSocket gameplay (Phases 5-7), Documentation of the database schema (P020), Local database setup (P022), Argon2 password hashing (P023), Registration logic (P024), Login logic (P027), Session creation (P029), Authentication middleware (P030), Logout (P031), Migration command (sqlx migrate run), _sqlx_migrations tracking, Down migrations testing, Spatial grid (P077), WebSocket tests (P078), WebSocket protocol doc (P079), Ship state serialization (P080), Periodic snapshots (P081), Snapshot save every 5 seconds (P082), Persistence on disconnect (P083), State restoration (P084), Recovery after restart (P085), Persistence tests (P086), Architecture doc (P087), Integration tests (P088), Performance tests (P089), Concurrency (P090), API doc completion (P091), Developer docs (P092), Security review (P093), Architecture review (P094), Docker-based startup (P095), README update (P096), Final report (P097).
@@ -63,6 +67,6 @@ Next task: P022
 
 ## Next action
 
-Phase 2 continues with P021 – Add Docker Compose for PostgreSQL. Create ship-mmo-backend/docker-compose.yml to run PostgreSQL locally via Docker Engine with the Docker Compose plugin; verify `docker compose up` starts PostgreSQL and the backend binds to the configured port. Update README.md once Docker Compose is in place.
+Phase 5 begins with P045 – Create world module.
 
-Stopping here as required. Please tell me whether to proceed with P021 or another task.
+Stopping here as required. Please tell me whether to proceed with P045 or another task.
